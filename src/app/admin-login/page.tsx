@@ -55,7 +55,11 @@ export default function AdminLoginPage() {
         setError(data.message || 'Invalid email or password');
       }
     } catch (err) {
-      setError('Connection refused. Is the backend server running?');
+      if (axios.isAxiosError(err) && err.response) {
+        setError(err.response.data?.message || `Login failed (${err.response.status})`);
+      } else {
+        setError('Connection refused. Is the backend server running?');
+      }
     } finally {
       setLoading(false);
     }

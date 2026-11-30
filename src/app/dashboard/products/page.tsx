@@ -174,14 +174,9 @@ export default function ProductsPage() {
     for (let i = 0; i < variants.length; i++) {
       const v = variants[i];
       if (!v.volume.trim()) return toast.error(`Variant ${i + 1}: Size/Vol is required.`);
-      if (v.price <= 0) return toast.error(`Variant ${i + 1}: Offer Price must be greater than zero.`);
-      if (v.oldPrice && v.oldPrice > 0 && v.oldPrice < v.price) {
-        return toast.error(`Variant ${i + 1}: Actual Price (₹${v.oldPrice}) cannot be less than Offer Price (₹${v.price}).`);
-      }
+      if (v.price <= 0) return toast.error(`Variant ${i + 1}: Price must be greater than zero.`);
       }
 
-    if (starRating !== '' && (starRating < 0 || starRating > 5)) return toast.error("Star Rating must be between 0 and 5.");
-    if (reviewsCount !== '' && reviewsCount < 0) return toast.error("Reviews Count cannot be negative.");
 
     setSaving(true);
     const token = localStorage.getItem('adminToken');
@@ -332,9 +327,6 @@ export default function ProductsPage() {
                       {product.variants.length > 0 ? (
                         <div className="flex flex-col">
                           <span className="text-[15px] font-bold text-brand-600">₹{product.variants[0].price}</span>
-                          {product.variants[0].oldPrice && (
-                            <span className="text-[13px] font-medium text-ink-400 line-through">₹{product.variants[0].oldPrice}</span>
-                          )}
                         </div>
                       ) : (
                         <span className="text-ink-400">-</span>
@@ -420,21 +412,18 @@ export default function ProductsPage() {
                 {/* Variant Headers */}
                 <div className="flex gap-2 mb-2 px-3">
                   <div className="flex-1 text-[11px] font-bold text-ink-500 uppercase tracking-wider">Size / Vol</div>
-                  <div className="flex-1 text-[11px] font-bold text-ink-500 uppercase tracking-wider">Offer Price</div>
-                  <div className="flex-1 text-[11px] font-bold text-ink-500 uppercase tracking-wider">Actual Price</div>
+                  <div className="flex-1 text-[11px] font-bold text-ink-500 uppercase tracking-wider">Price</div>
 
                   {variants.length > 1 && <div className="w-8 shrink-0"></div>}
                 </div>
 
                 <div className="space-y-3">
                   {variants.map((v, i) => {
-                    const priceError = !!(v.oldPrice && v.oldPrice > 0 && v.oldPrice < v.price);
                     return (
                       <div key={i} className="flex flex-col gap-1">
-                        <div className={`flex gap-2 items-center bg-ink-50 p-2 rounded-[12px] border ${priceError ? 'border-red-200' : 'border-ink-100'}`}>
+                        <div className={`flex gap-2 items-center bg-ink-50 p-2 rounded-[12px] border border-ink-100`}>
                           <input type="text" placeholder="e.g. 50ml" value={v.volume} onChange={(e) => handleVariantChange(i, 'volume', e.target.value)} className="flex-1 min-w-0 h-[42px] px-3 rounded-[8px] border border-ink-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none text-[14px] transition-all bg-white" />
-                          <input type="number" placeholder="₹ Offer" value={v.price === 0 ? '' : v.price} onChange={(e) => handleVariantChange(i, 'price', Number(e.target.value))} className={`flex-1 min-w-0 h-[42px] px-3 rounded-[8px] border outline-none text-[14px] transition-all bg-white ${priceError ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 text-red-600 bg-red-50/30' : 'border-ink-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'}`} />
-                          <input type="number" placeholder="₹ Actual" value={v.oldPrice === 0 ? '' : v.oldPrice} onChange={(e) => handleVariantChange(i, 'oldPrice', Number(e.target.value))} className={`flex-1 min-w-0 h-[42px] px-3 rounded-[8px] border outline-none text-[14px] transition-all bg-white ${priceError ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 text-red-600 bg-red-50/30' : 'border-ink-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500'}`} />
+                          <input type="number" placeholder="₹ Price" value={v.price === 0 ? '' : v.price} onChange={(e) => handleVariantChange(i, 'price', Number(e.target.value))} className={`flex-1 min-w-0 h-[42px] px-3 rounded-[8px] border outline-none text-[14px] transition-all bg-white border-ink-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500`} />
 
                           {variants.length > 1 && (
                             <button onClick={() => handleRemoveVariant(i)} className="w-8 h-[42px] shrink-0 flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-[8px] transition-colors">
@@ -442,11 +431,6 @@ export default function ProductsPage() {
                             </button>
                           )}
                         </div>
-                        {priceError && (
-                          <span className="text-[12px] font-bold text-red-500 ml-2 animate-in fade-in slide-in-from-top-1">
-                            Actual Price cannot be less than Offer Price
-                          </span>
-                        )}
                       </div>
                     );
                   })}
@@ -459,17 +443,6 @@ export default function ProductsPage() {
                 <textarea value={description} onChange={e => setDescription(e.target.value)} className="w-full h-[120px] p-4 rounded-[12px] border border-ink-200 bg-ink-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all resize-none text-[15px]"></textarea>
               </div>
 
-              {/* Star Rating & Reviews */}
-              <div className="flex gap-4">
-                <div className="flex-1">
-                  <label className="block text-[14px] font-bold text-ink-900 mb-2.5">Star Rating</label>
-                  <input type="number" max="5" min="0" step="0.1" value={starRating} onChange={e => setStarRating(e.target.value === '' ? '' : Number(e.target.value))} className="w-full h-[50px] px-4 rounded-[12px] border border-ink-200 bg-ink-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-[15px]" />
-                </div>
-                <div className="flex-1">
-                  <label className="block text-[14px] font-bold text-ink-900 mb-2.5">Reviews Count</label>
-                  <input type="number" value={reviewsCount} onChange={e => setReviewsCount(e.target.value === '' ? '' : Number(e.target.value))} className="w-full h-[50px] px-4 rounded-[12px] border border-ink-200 bg-ink-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-[15px]" />
-                </div>
-              </div>
 
               {/* Key Features */}
               <div>
