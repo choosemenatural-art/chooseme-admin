@@ -1,5 +1,7 @@
 'use client';
 
+import ImageUploadField from '@/components/upload/ImageUploadField';
+import { API_URL, BACKEND_ORIGIN } from '@/lib/api';
 import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import axios from 'axios';
@@ -24,13 +26,12 @@ export default function CategoriesPage() {
   const [name, setName] = useState('');
   const [image, setImage] = useState('');
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState('');
   const [status, setStatus] = useState('ACTIVE');
 
   // Fetch Categories
   const fetchCategories = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/categories`);
+      const res = await axios.get(`${API_URL}/v1/categories`);
       const data = res.data;
       if (data.success) {
         setCategories(data.data);
@@ -51,7 +52,6 @@ export default function CategoriesPage() {
     setName('');
     setImage('');
     setImageFile(null);
-    setPreviewUrl('');
     setStatus('ACTIVE');
     setIsAddCategoryOpen(true);
   };
@@ -60,12 +60,11 @@ export default function CategoriesPage() {
     setEditingId(category._id);
     setName(category.name);
     
-    const baseUrl = process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000';
+    const baseUrl = BACKEND_ORIGIN;
     const fullImageUrl = category.image?.startsWith('/uploads/') ? `${baseUrl}${category.image}` : category.image;
     setImage(fullImageUrl || '');
     
     setImageFile(null);
-    setPreviewUrl('');
     setStatus(category.status);
     setIsAddCategoryOpen(true);
   };
@@ -88,8 +87,8 @@ export default function CategoriesPage() {
 
     try {
       const url = editingId 
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/categories/${editingId}` 
-        : `${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/categories`;
+        ? `${API_URL}/v1/categories/${editingId}` 
+        : `${API_URL}/v1/categories`;
       const method = editingId ? 'put' : 'post';
 
       const res = await axios({
@@ -128,7 +127,7 @@ export default function CategoriesPage() {
     setDeleting(true);
     const token = localStorage.getItem('adminToken');
     try {
-      const res = await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/categories/${deleteModal.categoryId}`, {
+      const res = await axios.delete(`${API_URL}/v1/categories/${deleteModal.categoryId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = res.data;
@@ -165,7 +164,7 @@ export default function CategoriesPage() {
           </div>
           
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr className="bg-ink-50">
                   <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 rounded-l-[12px] w-[20%]">Image</th>
@@ -182,7 +181,7 @@ export default function CategoriesPage() {
                 ) : categories.map((category) => (
                   <tr key={category._id} className="border-b border-ink-100 last:border-0 hover:bg-ink-50/50 transition-colors">
                     <td className="py-5 px-6">
-                      <img src={(category.image?.startsWith('/uploads/') ? (`${process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000'}${category.image}`) : category.image) || 'https://via.placeholder.com/54'} alt={category.name} className="w-[54px] h-[54px] rounded-[12px] object-cover bg-ink-100 shadow-sm" />
+                      <img src={(category.image?.startsWith('/uploads/') ? (`${BACKEND_ORIGIN}${category.image}`) : category.image) || 'https://via.placeholder.com/54'} alt={category.name} className="w-[54px] h-[54px] rounded-[12px] object-cover bg-ink-100 shadow-sm" />
                     </td>
                     <td className="py-5 px-6 text-[15px] font-bold text-ink-900">{category.name}</td>
                     <td className="py-5 px-6">
@@ -200,7 +199,7 @@ export default function CategoriesPage() {
                         </button>
                         <button 
                           onClick={() => handleDeleteClick(category._id)}
-                          className="w-[36px] h-[36px] rounded-[10px] bg-[#fef2f2] text-[#ef4444] hover:bg-red-100 flex items-center justify-center transition-colors"
+                          className="w-[36px] h-[36px] rounded-[10px] bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
                         </button>
@@ -259,33 +258,13 @@ export default function CategoriesPage() {
               </div>
 
               {/* Image Upload */}
-              <div>
-                <label className="block text-[13px] font-bold text-ink-900 mb-2.5">Category Image</label>
-                <div className="flex items-center gap-6">
-                  <div className="w-[80px] h-[80px] rounded-[16px] border border-ink-200 overflow-hidden shrink-0 bg-ink-50 flex items-center justify-center">
-                    {(previewUrl || image) ? (
-                      <img src={previewUrl || image} alt="Preview" className="w-full h-full object-cover" />
-                    ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8a9d92" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <input 
-                      type="file" 
-                      accept="image/*"
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          const file = e.target.files[0];
-                          setImageFile(file);
-                          setPreviewUrl(URL.createObjectURL(file));
-                        }
-                      }}
-                      className="w-full text-[14px] file:mr-4 file:py-2.5 file:px-5 file:rounded-[10px] file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 transition-colors cursor-pointer" 
-                    />
-                    <p className="text-[12px] text-ink-500 mt-2">Recommended: 400x400px. JPG, PNG, WEBP.</p>
-                  </div>
-                </div>
-              </div>
+              <ImageUploadField
+                preset="category"
+                file={imageFile}
+                savedUrl={image}
+                title={name}
+                onFile={setImageFile}
+              />
 
               {/* Create/Update Button */}
               <div className="pt-2">
@@ -307,7 +286,7 @@ export default function CategoriesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/40 backdrop-blur-sm">
           <div className="bg-white rounded-[24px] p-8 max-w-[400px] w-full shadow-2xl transform transition-all">
             <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              <svg className="text-red-500" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
             </div>
             <h3 className="text-[20px] font-bold text-center text-ink-900 mb-2">Delete Category?</h3>
             <p className="text-ink-500 text-center text-[15px] mb-8 leading-relaxed">

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Chooseme Admin",
-  description: "Admin panel for Chooseme platform",
+  title: "Choose Me Natural · Admin",
+  description: "Choose Me Natural admin panel",
 };
 
 export default function RootLayout({
@@ -16,9 +17,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} bg-ink-50 text-ink-900 min-h-screen flex flex-col`}>
-        <Toaster position="top-right" toastOptions={{ duration: 3000 }} />
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
+      <body className="font-sans bg-ink-50 text-ink-900 min-h-screen flex flex-col">
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            duration: 3000,
+            style: { fontFamily: "var(--font-inter)", color: "var(--color-ink-900)", borderRadius: "12px" },
+            success: { iconTheme: { primary: "#158a43", secondary: "#fff" } },
+            error: { iconTheme: { primary: "#b9573c", secondary: "#fff" } },
+          }}
+        />
         {children}
       </body>
     </html>

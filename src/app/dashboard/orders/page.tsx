@@ -1,5 +1,6 @@
 'use client';
 
+import { API_URL } from '@/lib/api';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
@@ -51,8 +52,6 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
-  const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
-
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -94,15 +93,15 @@ export default function OrdersPage() {
   const getStatusStyle = (status: string) => {
     switch (status.toLowerCase()) {
       case 'delivered':
-        return 'bg-brand-600 text-white';
-      case 'pending':
-        return 'bg-[#fef3c7] text-[#d97706]';
-      case 'processing':
-        return 'bg-ink-200 text-ink-700';
-      case 'shipped':
         return 'bg-brand-100 text-brand-800';
+      case 'pending':
+        return 'bg-amber-100 text-amber-800';
+      case 'processing':
+        return 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200';
+      case 'shipped':
+        return 'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200';
       case 'cancelled':
-        return 'bg-[#fee2e2] text-[#dc2626]';
+        return 'bg-red-100 text-red-700';
       default:
         return 'bg-ink-100 text-ink-600';
     }
@@ -266,7 +265,7 @@ export default function OrdersPage() {
                   <p>Payment: {activeOrder.paymentMethod}</p>
                   <div className="flex items-center gap-2">
                     <span>Payment Status:</span>
-                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold tracking-wide uppercase ${activeOrder.paymentStatus === 'completed' ? 'bg-brand-100 text-brand-600' : 'bg-[#fef3c7] text-[#d97706]'
+                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold tracking-wide uppercase ${activeOrder.paymentStatus === 'completed' ? 'bg-brand-100 text-brand-600' : 'bg-amber-100 text-amber-800'
                       }`}>
                       {activeOrder.paymentStatus}
                     </span>

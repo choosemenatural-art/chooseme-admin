@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { API_URL, BACKEND_ORIGIN } from '@/lib/api';
+import { useState, useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import axios from 'axios';
+import ImageUploadField from '@/components/upload/ImageUploadField';
 
 interface IBanner {
   _id: string;
@@ -30,9 +32,17 @@ export default function BannersPage() {
   const [mobileImage, setMobileImage] = useState('');
   const [mobileImageFile, setMobileImageFile] = useState<File | null>(null);
 
+  // Laptop photo, shown in the phone preview when there is no phone photo
+  // (the storefront does the same).
+  const desktopPreviewUrl = useMemo(
+    () => (imageFile ? URL.createObjectURL(imageFile) : image ? (image.startsWith('/') ? `${BACKEND_ORIGIN}${image}` : image) : ''),
+    [imageFile, image]
+  );
+  useEffect(() => () => { if (desktopPreviewUrl.startsWith('blob:')) URL.revokeObjectURL(desktopPreviewUrl); }, [desktopPreviewUrl]);
+
   const fetchBanners = async () => {
     try {
-      const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/banners`);
+      const res = await axios.get(`${API_URL}/v1/banners`);
       const data = res.data;
       if (data.success) {
         setBanners(data.data);
@@ -114,8 +124,8 @@ export default function BannersPage() {
 
     try {
       const url = editingId 
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/banners/${editingId}` 
-        : `${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/banners`;
+        ? `${API_URL}/v1/banners/${editingId}` 
+        : `${API_URL}/v1/banners`;
       const method = editingId ? 'put' : 'post';
 
       const res = await axios({
@@ -153,7 +163,7 @@ export default function BannersPage() {
     setDeleting(true);
     const token = localStorage.getItem('adminToken');
     try {
-      const res = await axios.delete(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/banners/${deleteModal.bannerId}`, {
+      const res = await axios.delete(`${API_URL}/v1/banners/${deleteModal.bannerId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = res.data;
@@ -212,7 +222,7 @@ export default function BannersPage() {
                         <div className="flex flex-col gap-1">
                           <span className="text-[10px] text-ink-500 font-semibold uppercase">Laptop</span>
                           <img 
-                            src={banner.image && banner.image.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000'}${banner.image}` : banner.image} 
+                            src={banner.image && banner.image.startsWith('/') ? `${BACKEND_ORIGIN}${banner.image}` : banner.image} 
                             alt={banner.title || 'Banner'}
                             className="w-[120px] h-[60px] rounded-[8px] object-cover bg-ink-100 shadow-sm border border-ink-200" 
                           />
@@ -221,7 +231,7 @@ export default function BannersPage() {
                           <div className="flex flex-col gap-1">
                             <span className="text-[10px] text-ink-500 font-semibold uppercase">Mobile</span>
                             <img 
-                              src={banner.mobileImage.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000'}${banner.mobileImage}` : banner.mobileImage} 
+                              src={banner.mobileImage.startsWith('/') ? `${BACKEND_ORIGIN}${banner.mobileImage}` : banner.mobileImage} 
                               alt={`${banner.title || 'Banner'} mobile`}
                               className="w-[40px] h-[60px] rounded-[8px] object-cover bg-ink-100 shadow-sm border border-ink-200" 
                             />
@@ -241,7 +251,7 @@ export default function BannersPage() {
                         </button>
                         <button 
                           onClick={() => handleDeleteClick(banner._id)}
-                          className="w-[38px] h-[38px] rounded-[10px] bg-[#fef2f2] text-[#ef4444] hover:bg-red-100 flex items-center justify-center transition-colors"
+                          className="w-[38px] h-[38px] rounded-[10px] bg-red-50 text-red-500 hover:bg-red-100 flex items-center justify-center transition-colors"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                         </button>
@@ -295,68 +305,25 @@ export default function BannersPage() {
               </div>
 
               {/* Laptop Image Upload */}
-              <div>
-                <label className="block text-[13px] font-bold text-ink-900 mb-2.5">Laptop Size Photo</label>
-                <input 
-                  type="file" 
-                  accept="image/*"
-                  onChange={e => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      const file = e.target.files[0];
-                      if (file.size > 3 * 1024 * 1024) {
-                        toast.error('Image size must be less than 3MB');
-                        e.target.value = '';
-                        return;
-                      }
-                      setImageFile(file);
-                      setImage('');
-                    }
-                  }}
-                  className="w-full text-[14px] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 transition-colors cursor-pointer" 
-                />
-                {(image || imageFile) && (
-                  <div className="mt-4">
-                    <p className="text-[12px] font-semibold text-ink-500 mb-2">Image Preview</p>
-                    <img 
-                      src={imageFile ? URL.createObjectURL(imageFile) : (image.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000'}${image}` : image)} 
-                      alt="Preview" 
-                      className="w-full h-[120px] rounded-lg object-cover border border-ink-200 shadow-sm"
-                    />
-                  </div>
-                )}
-              </div>
+              <ImageUploadField
+                preset="heroDesktop"
+                file={imageFile}
+                savedUrl={image ? (image.startsWith('/') ? `${BACKEND_ORIGIN}${image}` : image) : ''}
+                title={title}
+                description={description}
+                onFile={(file) => { setImageFile(file); setImage(''); }}
+              />
 
               {/* Mobile Image Upload */}
-              <div>
-                <label className="block text-[13px] font-bold text-ink-900 mb-2.5">Phone Size Photo</label>
-                <input 
-                  type="file" 
-                  accept="image/*"
-                  onChange={e => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      const file = e.target.files[0];
-                      if (file.size > 3 * 1024 * 1024) {
-                        toast.error('Image size must be less than 3MB');
-                        e.target.value = '';
-                        return;
-                      }
-                      setMobileImageFile(file);
-                      setMobileImage('');
-                    }
-                  }}
-                  className="w-full text-[14px] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-600 hover:file:bg-brand-100 transition-colors cursor-pointer" 
-                />
-                {(mobileImage || mobileImageFile) && (
-                  <div className="mt-4">
-                    <p className="text-[12px] font-semibold text-ink-500 mb-2">Image Preview</p>
-                    <img 
-                      src={mobileImageFile ? URL.createObjectURL(mobileImageFile) : (mobileImage.startsWith('/') ? `${process.env.NEXT_PUBLIC_BACKEND_URL?.replace('/api', '') || 'http://localhost:5000'}${mobileImage}` : mobileImage)} 
-                      alt="Mobile Preview" 
-                      className="w-[120px] h-[180px] rounded-lg object-cover border border-ink-200 shadow-sm"
-                    />
-                  </div>
-                )}
-              </div>
+              <ImageUploadField
+                preset="heroMobile"
+                file={mobileImageFile}
+                savedUrl={mobileImage ? (mobileImage.startsWith('/') ? `${BACKEND_ORIGIN}${mobileImage}` : mobileImage) : ''}
+                fallbackUrl={desktopPreviewUrl}
+                title={title}
+                description={description}
+                onFile={(file) => { setMobileImageFile(file); setMobileImage(''); }}
+              />
 
               {/* Submit Button */}
               <div className="pt-2">
@@ -379,7 +346,7 @@ export default function BannersPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/40 backdrop-blur-sm">
           <div className="bg-white rounded-[24px] p-8 max-w-[400px] w-full shadow-2xl transform transition-all">
             <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-6">
-              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+              <svg className="text-red-500" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
             </div>
             <h3 className="text-[20px] font-bold text-center text-ink-900 mb-2">Delete Banner?</h3>
             <p className="text-ink-500 text-center text-[15px] mb-8 leading-relaxed">

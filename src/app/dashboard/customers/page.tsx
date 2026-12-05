@@ -1,5 +1,6 @@
 'use client';
 
+import { API_URL } from '@/lib/api';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 
@@ -15,8 +16,6 @@ interface Customer {
 export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
   const getAuthHeaders = () => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('adminToken') : null;
@@ -61,7 +60,7 @@ export default function CustomersPage() {
   const getStatusStyle = (isActive: boolean) => {
     return isActive 
       ? 'bg-brand-100 text-brand-600' 
-      : 'bg-[#fee2e2] text-[#dc2626]';
+      : 'bg-red-100 text-red-700';
   };
 
   if (loading) {
@@ -116,7 +115,7 @@ export default function CustomersPage() {
                         onClick={() => toggleCustomerStatus(customer._id)}
                         className={`w-[34px] h-[34px] rounded-[8px] flex items-center justify-center transition-colors ${
                           customer.isActive 
-                            ? 'bg-[#fef2f2] text-[#ef4444] hover:bg-red-100' 
+                            ? 'bg-red-50 text-red-500 hover:bg-red-100' 
                             : 'bg-brand-100 text-brand-600 hover:bg-brand-100'
                         }`}
                         title={customer.isActive ? 'Block Customer' : 'Unblock Customer'}
