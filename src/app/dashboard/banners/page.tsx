@@ -31,6 +31,8 @@ export default function BannersPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [mobileImage, setMobileImage] = useState('');
   const [mobileImageFile, setMobileImageFile] = useState<File | null>(null);
+  // Remounts the upload fields on Add/Edit so file inputs and image dimensions never carry over.
+  const [formKey, setFormKey] = useState(0);
 
   // Laptop photo, shown in the phone preview when there is no phone photo
   // (the storefront does the same).
@@ -59,6 +61,7 @@ export default function BannersPage() {
   }, []);
 
   const handleAddClick = () => {
+    setFormKey(k => k + 1);
     setEditingId(null);
     setTitle('');
     setDescription('');
@@ -70,6 +73,7 @@ export default function BannersPage() {
   };
 
   const handleEditClick = (banner: IBanner) => {
+    setFormKey(k => k + 1);
     setEditingId(banner._id);
     setTitle(banner.title || '');
     setDescription(banner.description || '');
@@ -88,18 +92,10 @@ export default function BannersPage() {
   };
 
   const handleSubmit = async () => {
-    if ((!image && !imageFile) || (!mobileImage && !mobileImageFile)) {
-      return toast.error('Both laptop and phone images are required');
-    }
-
-    const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3MB
-
-    if (imageFile && imageFile.size > MAX_FILE_SIZE) {
-      return toast.error('Laptop image size must be less than 3MB');
-    }
-
-    if (mobileImageFile && mobileImageFile.size > MAX_FILE_SIZE) {
-      return toast.error('Phone image size must be less than 3MB');
+    // Only the desktop image is required (backend model); phones fall back to it.
+    // File type/size are already checked in ImageUploadField.
+    if (!image && !imageFile) {
+      return toast.error('Please upload a desktop banner image');
     }
 
     setSaving(true);
@@ -306,6 +302,7 @@ export default function BannersPage() {
 
               {/* Laptop Image Upload */}
               <ImageUploadField
+                key={`desktop-${formKey}`}
                 preset="heroDesktop"
                 file={imageFile}
                 savedUrl={image ? (image.startsWith('/') ? `${BACKEND_ORIGIN}${image}` : image) : ''}
@@ -316,6 +313,7 @@ export default function BannersPage() {
 
               {/* Mobile Image Upload */}
               <ImageUploadField
+                key={`mobile-${formKey}`}
                 preset="heroMobile"
                 file={mobileImageFile}
                 savedUrl={mobileImage ? (mobileImage.startsWith('/') ? `${BACKEND_ORIGIN}${mobileImage}` : mobileImage) : ''}

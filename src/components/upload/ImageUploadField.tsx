@@ -89,11 +89,15 @@ export default function ImageUploadField({ preset, file, savedUrl, fallbackUrl, 
       {/* Upload guidelines */}
       <div className="mb-3 rounded-xl bg-brand-50 ring-1 ring-inset ring-brand-100 p-3.5 text-[12.5px] leading-relaxed text-ink-700">
         <p className="font-semibold text-brand-800 mb-1">Image size guide</p>
-        <ul className="space-y-0.5">
-          <li><span className="text-ink-500">Recommended:</span> <strong className="text-ink-900">{spec.size}</strong> ({spec.ratio})</li>
-          <li><span className="text-ink-500">Framing:</span> {spec.tip}</li>
-          <li><span className="text-ink-500">Format:</span> WebP, JPG or PNG, max {MAX_MB} MB</li>
-        </ul>
+        {spec.hero ? (
+          <p><span className="text-ink-500">Recommended:</span> <strong className="text-ink-900">{spec.size}</strong></p>
+        ) : (
+          <ul className="space-y-0.5">
+            <li><span className="text-ink-500">Recommended:</span> <strong className="text-ink-900">{spec.size}</strong> ({spec.ratio})</li>
+            <li><span className="text-ink-500">Framing:</span> {spec.tip}</li>
+            <li><span className="text-ink-500">Format:</span> WebP, JPG or PNG, max {MAX_MB} MB</li>
+          </ul>
+        )}
       </div>
 
       <input
