@@ -7,8 +7,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Choose Me Natural · Admin",
-  description: "Choose Me Natural admin panel",
+  title: "Choose me natural soap · Admin",
+  description: "Choose me natural soap admin panel",
 };
 
 export default function RootLayout({

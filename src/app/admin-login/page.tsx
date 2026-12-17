@@ -84,9 +84,9 @@ export default function AdminLoginPage() {
 
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-8">
-          <Image src="/logo.png" alt="Choose Me Natural" width={132} height={114} priority className="w-[132px] h-auto mb-5" />
+          <Image src="/logo.png" alt="Choose me natural soap" width={132} height={114} priority className="w-[132px] h-auto mb-5" />
           <h1 className="font-serif text-ink-900 text-[26px] sm:text-[28px] leading-tight mb-1.5">Admin Portal</h1>
-          <p className="text-ink-500 text-sm">Sign in to manage your Choose Me Natural store</p>
+          <p className="text-ink-500 text-sm">Sign in to manage your Choose me natural soap store</p>
         </div>
 
         {error && (
@@ -162,7 +162,7 @@ export default function AdminLoginPage() {
         </form>
 
         <p className="mt-8 pt-6 border-t border-ink-100 text-center text-ink-400 text-xs">
-          © {new Date().getFullYear()} Choose Me Natural · Authorised staff only
+          © {new Date().getFullYear()} Choose me natural soap · Authorised staff only
         </p>
       </div>
     </div>

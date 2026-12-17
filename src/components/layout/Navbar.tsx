@@ -32,7 +32,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
         <div className="flex flex-col justify-center">
           <h1 className="font-serif text-[22px] sm:text-[26px] lg:text-[30px] font-medium text-ink-900 leading-tight">{title}</h1>
-          <p className="text-[12px] sm:text-[13px] lg:text-[15px] text-ink-500 font-medium mt-0.5 lg:mt-1 hidden sm:block">Welcome back to Choose Me Natural</p>
+          <p className="text-[12px] sm:text-[13px] lg:text-[15px] text-ink-500 font-medium mt-0.5 lg:mt-1 hidden sm:block">Welcome back to Choose me natural soap</p>
         </div>
       </div>
 

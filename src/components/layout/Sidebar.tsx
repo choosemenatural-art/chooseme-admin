@@ -45,12 +45,12 @@ interface SidebarProps {
 
 function BrandHeader() {
   return (
-    <Link href="/dashboard" className="flex items-center gap-3 min-w-0" aria-label="Choose Me Natural dashboard">
+    <Link href="/dashboard" className="flex items-center gap-3 min-w-0" aria-label="Choose me natural soap dashboard">
       <span className="w-11 h-11 rounded-xl bg-cream flex items-center justify-center shrink-0 shadow-sm">
         <Image src="/logo-mark.png" alt="" width={34} height={34} priority />
       </span>
       <span className="flex flex-col min-w-0 leading-tight">
-        <span className="font-serif text-[17px] text-white truncate">Choose Me Natural</span>
+        <span className="font-serif text-[17px] text-white truncate">Choose me natural soap</span>
         <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-brand-300">Admin</span>
       </span>
     </Link>

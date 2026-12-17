@@ -6,6 +6,10 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 
+const paymentMethodLabel = (m: string) => (m === 'cod' ? 'COD' : 'Razorpay');
+const paymentStatusStyle = (s: string) =>
+  s === 'completed' ? 'bg-brand-100 text-brand-600' : s === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800';
+
 interface OrderItem {
   product: {
     _id: string;
@@ -118,7 +122,7 @@ export default function OrdersPage() {
 
       if (res.data.success) {
         setOrders(prevOrders => prevOrders.map(order =>
-          order._id === id ? { ...order, orderStatus: newStatus } : order
+          order._id === id ? { ...order, ...(res.data.data || {}), orderStatus: newStatus } : order
         ));
         toast.success(`Order status updated to ${newStatus}`);
       }
@@ -171,9 +175,10 @@ export default function OrdersPage() {
                 <thead>
                   <tr className="bg-ink-50">
                     <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 rounded-l-[12px] w-[15%]">ID</th>
-                    <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[25%]">Customer</th>
+                    <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[20%]">Customer</th>
                     <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[10%]">Items</th>
-                    <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[15%]">Total</th>
+                    <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[10%]">Total</th>
+                    <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[10%]">Payment</th>
                     <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[15%]">Status</th>
                     <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 w-[10%]">Date</th>
                     <th className="py-4 px-6 text-[13px] font-semibold text-ink-500 rounded-r-[12px] w-[10%]">Actions</th>
@@ -191,6 +196,12 @@ export default function OrdersPage() {
                       </td>
                       <td className="py-5 px-6 text-[15px] text-ink-900 font-medium">{order.items.length} items</td>
                       <td className="py-5 px-6 font-bold text-ink-900 text-[15px]">₹{order.total}</td>
+                      <td className="py-5 px-6">
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="font-bold text-ink-900 text-[14px]">{paymentMethodLabel(order.paymentMethod)}</span>
+                          <span className={`inline-flex px-2 py-0.5 rounded-[6px] text-[11px] font-bold tracking-wide uppercase ${paymentStatusStyle(order.paymentStatus)}`}>{order.paymentStatus}</span>
+                        </div>
+                      </td>
                       <td className="py-5 px-4 sm:px-6">
                         <div className={`relative inline-flex items-center rounded-[6px] ${getStatusStyle(order.orderStatus)} ${updatingOrderId === order._id ? 'opacity-70 pointer-events-none' : ''}`}>
                           <select
@@ -262,11 +273,10 @@ export default function OrdersPage() {
                     </span>
                   </div>
                   <p>Date: {formatFullDate(activeOrder.createdAt)}</p>
-                  <p>Payment: {activeOrder.paymentMethod}</p>
+                  <p>Payment Method: {activeOrder.paymentMethod === 'cod' ? 'Cash on Delivery (COD)' : 'Razorpay (online)'}</p>
                   <div className="flex items-center gap-2">
                     <span>Payment Status:</span>
-                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold tracking-wide uppercase ${activeOrder.paymentStatus === 'completed' ? 'bg-brand-100 text-brand-600' : 'bg-amber-100 text-amber-800'
-                      }`}>
+                    <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold tracking-wide uppercase ${paymentStatusStyle(activeOrder.paymentStatus)}`}>
                       {activeOrder.paymentStatus}
                     </span>
                   </div>
