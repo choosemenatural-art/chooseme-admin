@@ -2,6 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { endSession } from '@/lib/api';
+
+/** True when the JWT is malformed or past its `exp`. The server still checks the signature. */
+const isExpired = (token: string) => {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+};
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -11,6 +22,8 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     const token = localStorage.getItem('adminToken');
     if (!token) {
       router.push('/admin-login');
+    } else if (isExpired(token)) {
+      endSession();
     } else {
       setIsAuthenticated(true);
     }

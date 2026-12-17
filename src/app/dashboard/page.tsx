@@ -31,14 +31,14 @@ export default function DashboardPage() {
       try {
         const token = localStorage.getItem('adminToken');
         const res = await axios.get(`${API_URL}/v1/dashboard/stats`, {
-          withCredentials: true,
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         if (res.data.success) {
           setStats(res.data.data);
         }
       } catch (err) {
-        console.error('Failed to fetch dashboard stats', err);
+        // 401s are handled in lib/api (redirect to login); anything else keeps the "..." placeholders.
+        console.warn('Could not load dashboard stats', err);
       } finally {
         setLoading(false);
       }
@@ -55,14 +55,6 @@ export default function DashboardPage() {
       default: return 'bg-ink-100 text-ink-600';
     }
   };
-  console.log("stats : ", stats)
-  console.log("recentOrders : ", stats?.recentOrders)
-  console.log("total revenue : ", stats?.totalRevenue)
-  console.log("total orders : ", stats?.totalOrders)
-  console.log("total products : ", stats?.totalProducts)
-  console.log("total categories : ", stats?.totalCategories)
-  console.log("total banners : ", stats?.totalBanners)
-  console.log("total customers : ", stats?.totalCustomers)
   const cards = [
     {
       label: 'Total Revenue',
